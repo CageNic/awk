@@ -1225,7 +1225,43 @@ gsub (/c16/,"c56",code5)
 if (c(101,105).eq.00261)emit c1612'9';emit c2608'9';emit c3609'9';emit c4610'2';emit c5611'9';
 ###############################################################################################
 
+####################################
+# awk to split a field into arrays #
+####################################
 
+# the FS for the split function and the array can be different from the general FS
+
+# general FS for file1 is default space
+# FS for split,myarray is "/"
+
+# split the 3rd field into myarray using "/" as a delimiter
+
+therefore myarray[1]=3rd
+          myarray[2]=field
+          myarray[3]=third
+          myarray[4] will equal "field" or "column"
+                
+# add an if statement - if the 4th array contains "field", print those lines
+
+================================================================
+cat file1
+
+1stfield 2ndfield 3rd/field/third/field 4thfield
+1stfield 2ndfield 3rd/field/third/column 4thfield
+1stfield 2ndfield 3rd/field/third/field 4thfield
+1stfield 2ndfield 3rd/field/third/column 4thfield
+================================================================
+
+awk '{
+    split($3,myarray,"/")
+    if(myarray[4] == "field") {
+        print $0
+        }
+}' file1
+================================================================
+
+1stfield 2ndfield 3rd/field/third/field 4thfield
+1stfield 2ndfield 3rd/field/third/field 4thfield
 
 
 
