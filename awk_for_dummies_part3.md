@@ -54,7 +54,7 @@ When you call print this way, it'll concatenate $1, " ", and $3, creating readab
 $ awk -F":" '{ print "username: " $1 "\t\tuid:" $3" }' /etc/passwd 
 ```
 ```
-This will cause the output to be:
+This will cause the output to be: 
 username: halt     uid:7 
 username: operator uid:11 
 username: root     uid:0 
@@ -174,7 +174,7 @@ In the BEGIN block, we initialize our integer variable x to zero. Then, each tim
 One of the neat things about awk variables is that they are "simple and stringy."  
 I consider awk variables "stringy" because all awk variables are stored internally as strings  
 At the same time, awk variables are "simple" because you can perform mathematical operations on a variable, and as long as it contains a valid numeric string, awk automatically takes care of the string-to-number conversion steps  
-To see what I mean, check out this example:  
+To see what I mean, check out this example:   
 ```
 x="1.01" 
 # We just set x to contain the *string* "1.01" 
@@ -257,8 +257,9 @@ Another example:
 ## Common threads: Awk by example, Part 2
 ### Multi-line records
 Awk is an excellent tool for reading in and processing structured data, such as the system's /etc/passwd file. /etc/passwd is the UNIX user database, and is a colon-delimited text file, containing a lot of important information, including all existing user accounts and user IDs, among other things. In my previous article, I showed you how awk could easily parse this file. All we had to do was to set the FS (field separator) variable to ":".
-By setting the FS variable correctly, awk can be configured to parse almost any kind of structured data, as long as there is one record per line. However, just setting FS won't do us any good if we want to parse a record that exists over multiple lines. In these situations, we also need to modify the RS record separator variable. The RS variable tells awk when the current record ends and a new record begins.
-As an example, let's look at how we'd handle the task of processing an address list of Federal Witness Protection Program participants:
+By setting the FS variable correctly, awk can be configured to parse almost any kind of structured data, as long as there is one record per line. However, just setting FS won't do us any good if we want to parse a record that exists over multiple lines. In these situations, we also need to modify the RS record separator variable. The RS variable tells awk when the current record ends and a new record begins. 
+
+As an example, let's look at how we'd handle the task of processing an address list of Federal Witness Protection Program participants: 
 Jimmy the Weasel
 100 Pleasant Drive
 San Francisco, CA 12345
@@ -266,13 +267,15 @@ Big Tony
 200 Incognito Ave.
 Suburbia, WA 67890
 
-Ideally, we'd like awk to recognize each 3-line address as an individual record, rather than as three separate records. It would make our code a lot simpler if awk would recognize the first line of the address as the first field ($1), the street address as the second field ($2), and the city, state, and zip code as field $3. The following code will do just what we want:
+Ideally, we'd like awk to recognize each 3-line address as an individual record, rather than as three separate records. It would make our code a lot simpler if awk would recognize the first line of the address as the first field ($1), the street address as the second field ($2), and the city, state, and zip code as field $3. The following code will do just what we want: 
+```
 BEGIN {
 	FS="\n"
 	RS=""
 }
-
-Above, setting FS to "\n" tells awk that each field appears on its own line. By setting RS to "", we also tell awk that each address record is separated by a blank line. Once awk knows how the input is formatted, it can do all the parsing work for us, and the rest of the script is simple. Let's look at a complete script that will parse this address list and print out each address record on a single line, separating each field with a comma. 
+``` 
+Above, setting FS to "\n" tells awk that each field appears on its own line. By setting RS to "", we also tell awk that each address record is separated by a blank line. Once awk knows how the input is formatted, it can do all the parsing work for us, and the rest of the script is simple. Let's look at a complete script that will parse this address list and print out each address record on a single line, separating each field with a comma.  
+```
 BEGIN {
 	FS="\n"
 	RS=""
@@ -280,19 +283,20 @@ BEGIN {
 {
 	print $1 ", " $2 ", " $3
 }
-
+```
 If this script is saved as address.awk, and the address data is stored in a file called address.txt, you can execute this script by typing "awk -f address.awk address.txt". This code produces the following output:
 Jimmy the Weasel, 100 Pleasant Drive, San Francisco, CA 12345
 Big Tony, 200 Incognito Ave., Suburbia, WA 67890
 
-OFS and ORS
+#### OFS and ORS
 In address.awk's print statement, you can see that awk concatenates (joins) strings that are placed next to each other on a line. We used this feature to insert a comma and a space (", ") between the three address fields that appeared on the line. While this method works, it's a bit ugly looking. Rather than inserting literal ", " strings between our fields, we can have awk do it for us by setting a special awk variable called OFS. Take a look at this code snippet.
 print "Hello", "there", "Jim!"
 
-The commas on this line are not part of the actual literal strings. Instead, they tell awk that "Hello", "there", and "Jim!" are separate fields, and that the OFS variable should be printed between each string. By default, awk produces the following output:
+The commas on this line are not part of the actual literal strings. Instead, they tell awk that "Hello", "there", and "Jim!" are separate fields, and that the OFS variable should be printed between each string. By default, awk produces the following output: 
 Hello there Jim!
 
-This shows us that by default, OFS is set to " ", a single space. However, we can easily redefine OFS so that awk will insert our favorite field separator. Here's a revised version of our original address.awk program that uses OFS to output those intermediate ", " strings:
+This shows us that by default, OFS is set to " ", a single space. However, we can easily redefine OFS so that awk will insert our favorite field separator. Here's a revised version of our original address.awk program that uses OFS to output those intermediate ", " strings: 
+```
 BEGIN {
 	FS="\n"
 	RS=""
@@ -301,17 +305,18 @@ BEGIN {
 {
 	print $1, $2, $3
 }
-
+``` 
 Awk also has a special variable called ORS, called the "output record separator". By setting ORS, which defaults to a newline ("\n"), we can control the character that's automatically printed at the end of a print statement. The default ORS value causes awk to output each new print statement on a new line. If we wanted to make the output double-spaced, we would set ORS to "\n\n". Or, if we wanted records to be separated by a single space (and no newline), we would set ORS to " ". 
-________________________________________
-Multi-line to tabbed
-Let's say that we wrote a script that converted our address list to a single-line per record, tab-delimited format for import into a spreadsheet. After using a slightly modified version of address.awk, it would become clear that our program only works for three-line addresses. If awk encountered the following address, the fourth line would be thrown away and not printed:
+
+#### Multi-line to tabbed 
+Let's say that we wrote a script that converted our address list to a single-line per record, tab-delimited format for import into a spreadsheet. After using a slightly modified version of address.awk, it would become clear that our program only works for three-line addresses. If awk encountered the following address, the fourth line would be thrown away and not printed: 
 Cousin Vinnie
 Vinnie's Auto Shop
 300 City Alley
 Sosueme, OR 76543
 
-To handle situations like this, it would be good if our code took the number of records per field into account, printing each one in order. Right now, the code only prints the first three fields of the address. Here's some code that does what we want:
+To handle situations like this, it would be good if our code took the number of records per field into account, printing each one in order. Right now, the code only prints the first three fields of the address. Here's some code that does what we want: 
+```
 BEGIN { 
     FS="\n" 
     RS="" 
@@ -326,8 +331,8 @@ BEGIN {
         } 
         print $NF "\n" 
 } 
-
-First, we set the field separator FS to "\n" and the record separator RS to "" so that awk parses the multi-line addresses correctly, as before. Then, we set the output record separator ORS to "", which will cause the print statement to not output a newline at the end of each call. This means that if we want any text to start on a new line, we need to explicitly write print "\n". 
+``` 
+First, we set the field separator FS to "\n" and the record separator RS to "" so that awk parses the multi-line addresses correctly, as before. Then, we set the output record separator ORS to "", which will cause the print statement to not output a newline at the end of each call. This means that if we want any text to start on a new line, we need to explicitly write print "\n"   
 In the main code block, we create a variable called x that holds the number of current field that we're processing. Initially, it's set to 1. Then, we use a while loop (an awk looping construct identical to that found in the C language) to iterate through all but the last record, printing the record and a tab character. Finally, we print the last record and a literal newline; again, since ORS is set to "", print won't output newlines for us. Program output looks like this, which is exactly what we wanted:
 
 Our intended output. Not pretty, but tab delimited for easy import into a spreadsheet
@@ -336,45 +341,48 @@ Big Tony        200 Incognito Ave.      Suburbia, WA 67890
 Cousin Vinnie   Vinnie's Auto Shop      300 City Alley  Sosueme, OR 76543
 
 
-Looping constructs
+#### Looping constructs 
 We've already seen awk's while loop construct, which is identical to its C counterpart. Awk also has a "do...while" loop that evaluates the condition at the end of the code block, rather than at the beginning like a standard while loop. It's similar to "repeat...until" loops that can be found in other languages. Here's an example:
 
-do...while example
+#### do...while example 
+````
 {
 	count=1
 	do {
 		print "I get printed at least once no matter what" 
 	} while ( count != 1 )
 }
+````
+Because the condition is evaluated after the code block, a "do...while" loop, unlike a normal while loop, will always execute at least once. On the other hand, a normal while loop will never execute if its condition is false when the loop is first encountered  
 
-Because the condition is evaluated after the code block, a "do...while" loop, unlike a normal while loop, will always execute at least once. On the other hand, a normal while loop will never execute if its condition is false when the loop is first encountered. 
-
-
-for loops 
-Awk allows you to create for loops, which like while loops are identical to their C counterpart:
+#### for loops  
+Awk allows you to create for loops, which like while loops are identical to their C counterpart: 
+```
 for ( initial assignment; comparison; increment ) {
-	code block
+	code block 
 }
-
-Here's a quick example:
+``` 
+Here's a quick example: 
+``` 
 for ( x = 1; x <= 4; x++ ) {
 	print "iteration",x
 }
-
+``` 
 This snippet will print:
 iteration 1
 iteration 2
 iteration 3
-iteration 4
+iteration 4 
 
-________________________________________
-Break and continue
-Again, just like C, awk provides break and continue statements. These statements provide better control over awk's various looping constructs. Here's a code snippet that desperately needs a break statement:
+#### Break and continue 
+Again, just like C, awk provides break and continue statements. These statements provide better control over awk's various looping constructs. Here's a code snippet that desperately needs a break statement: 
+```
 while (1) {
 	print "forever and ever..."
 }
-
-Because 1 is always true, this while loop runs forever. Here's a loop that only executes ten times:
+``` 
+Because 1 is always true, this while loop runs forever. Here's a loop that only executes ten times: 
+```
 x=1
 while(1) {
 	print "iteration",x
@@ -383,9 +391,10 @@ while(1) {
 	}
 	x++
 }
-
+``` 
 Here, the break statement is used to "break out" of the innermost loop. "break" causes the loop to immediately terminate and execution to continue at the line after the loop's code block. 
-The continue statement complements break, and works like this:
+The continue statement complements break, and works like this: 
+```
 x=1
 while (1) {
 	if ( x == 4 ) {
@@ -398,18 +407,19 @@ while (1) {
 	}
 	x++
 }
-
-This code will print "iteration 1" through "iteration 21", except for "iteration 4". If iteration equals 4, x is incremented and the continue statement is called, which immediately causes awk to start to the next loop iteration without executing the rest of the code block. The continue statement works for every kind of awk iterative loop, just as break does. When used in the body of a for loop, continue will cause the loop control variable to be automatically incremented. Here's an equivalent for loop:
+``` 
+This code will print "iteration 1" through "iteration 21", except for "iteration 4". If iteration equals 4, x is incremented and the continue statement is called, which immediately causes awk to start to the next loop iteration without executing the rest of the code block. The continue statement works for every kind of awk iterative loop, just as break does. When used in the body of a for loop, continue will cause the loop control variable to be automatically incremented. Here's an equivalent for loop: 
+```
 for ( x=1; x<=21; x++ ) {
 	if ( x == 4 ) {
 		continue
 	}
 	print "iteration",x
 }
+``` 
+It wasn't necessary to increment x just before calling continue as it was in our while loop, since the for loop increments x automatically 
 
-It wasn't necessary to increment x just before calling continue as it was in our while loop, since the for loop increments x automatically. 
-________________________________________
-Arrays
+#### Arrays
 You'll be pleased to know that awk has arrays. However, under awk, it's customary to start array indices at 1, rather than 0:
 myarray[1]="jim"
 myarray[2]=456
