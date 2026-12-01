@@ -1,4 +1,4 @@
-### the same  
+## the same  
 ```
 awk '$2 ~ /pattern/ { print }' file
 awk '{ if($2 ~ /pattern/) print}' file
@@ -10,7 +10,7 @@ awk '($3 < 1980) {print $3, "    ",$5,$6,$7,$8}' file
 awk '$3 < 1980 {print $3, "    ",$5,$6,$7,$8}' file
 ```
 
-### Using if statements, we can also transform this code:  
+## Using if statements, we can also transform this code:  
 ```
 ! /matchme/ { print $1 $3 $4 }
 ```
@@ -23,8 +23,7 @@ to this:
   } 
 }
 ```
-### if conditions with print statements
-### if conditions with one print statement
+## if conditions with print statements
 
 ```
 cat grades
@@ -35,10 +34,9 @@ RinRao 2122 38 37
 Edwin 2537 87 97 95
 Dayan 2415 30 47
 ```
-### one print statement
-### no print statements with conditions
-### creating a single variable and assigning it a value for each condition
-### print that variable
+
+## creating a single variable and assigning it a value for each condition  
+
 ```
 awk '{total=$3+$4+$5
 avg=total/3
@@ -56,7 +54,7 @@ RinRao 2122 38 37 => D
 Edwin 2537 87 97 95 => A
 Dayan 2415 30 47 => D
 ```
-### print statement with conditions
+## print statement with conditions  
 ```
 $ awk '{
 if ($3 >=35 && $4 >= 35 && $5 >= 35)
@@ -72,11 +70,10 @@ RinRao 2122 38 37 => Fail
 Edwin 2537 87 97 95 => Pass
 Dayan 2415 30 47 => Fail
 ```
-################################################
 
-###################################################################
-# awk to output extra field dependent on conditions and operators #
-###################################################################  
+
+## awk to output extra field dependent on conditions and operators
+  
 ```
 #!/usr/bin/gawk -f
 
@@ -116,4 +113,4 @@ temple of the dog       album   mp3     100     100+code
 mother love bone        album   mp3     100     100+code  
 ```
 
-### note that nirvana gets the "no count entered for this line because, although not blank, the 4th field is 0 and doesn't meet any of the conditions
+note that nirvana gets the "no count entered for this line" because, although not blank, the 4th field is 0 and doesn't meet any of the conditions
